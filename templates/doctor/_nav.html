@@ -1,0 +1,17 @@
+<div class="bg-indigo-700 text-white shadow">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-2">
+        <a href="{{ url_for('doctor_dashboard') }}" class="text-xl font-bold">
+            <i class="fas fa-user-doctor mr-2"></i>HealthX Doctor Portal
+        </a>
+        <nav class="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
+            <a href="{{ url_for('doctor_dashboard') }}" class="hover:underline"><i class="fas fa-users mr-1"></i>My Patients</a>
+            <span class="text-indigo-200">{{ session.get('doctor_name', '') }}</span>
+            <a href="{{ url_for('doctor_logout') }}" class="hover:underline"><i class="fas fa-sign-out-alt mr-1"></i>Logout</a>
+        </nav>
+    </div>
+</div>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+    <div class="max-w-5xl mx-auto mt-4 px-4"><div class="p-3 rounded-lg {{ 'bg-red-100 text-red-700' if category == 'danger' else 'bg-green-100 text-green-700' }}">{{ message }}</div></div>
+  {% endfor %}
+{% endwith %}

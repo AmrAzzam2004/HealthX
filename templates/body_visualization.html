@@ -1,0 +1,224 @@
+<!-- Interactive body metrics: a section of the home page (included from index.html) -->
+<section class="body-viz">
+  <style>
+    /* every rule is scoped to .body-viz so nothing leaks into the rest of the page */
+    .body-viz { padding: 4rem 2rem; max-width: 1200px; margin: 0 auto; }
+    .body-viz h2 { color: var(--primary); text-align: center; font-size: 2.7rem; margin-bottom: 1rem; }
+    .body-viz .bv-intro { text-align: center; font-size: 1.6rem; color: #666; margin-bottom: 2rem; }
+    .body-viz .bv-container { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; align-items: flex-start; }
+    .body-viz .body-container { flex: 1 1 320px; display: flex; justify-content: center; }
+    .body-viz #humanAnatomy { width: 100%; max-width: 420px; height: auto; max-height: 700px; }
+    .body-viz .metrics-container { flex: 1 1 300px; max-width: 400px; padding: 20px; background-color: white;
+                                   border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); }
+    .body-viz .metric-card { margin-bottom: 15px; padding: 15px; border-radius: 8px; background-color: #f9f9f9;
+                             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); display: none; }
+    .body-viz .metric-card.active { display: block; animation: bvFadeIn 0.5s; }
+    @keyframes bvFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .body-viz .metric-title { display: flex; align-items: center; margin-bottom: 10px; }
+    .body-viz .metric-title h3 { margin: 0; color: #0d5e63; }
+    .body-viz .metric-title .icon { margin-right: 10px; width: 30px; height: 30px; display: flex; align-items: center;
+                                    justify-content: center; background-color: #0d5e63; color: white; border-radius: 50%; }
+    .body-viz .metric-value { font-size: 24px; font-weight: bold; color: #333; margin: 10px 0; }
+    .body-viz .metric-description { font-size: 14px; color: #666; }
+    .body-viz .body-part { cursor: pointer; transition: fill 0.3s; }
+    .body-viz .body-part:hover { fill: #0d5e63; opacity: 0.8; }
+    .body-viz .body-part.active { fill: #0d5e63; }
+    .body-viz .tooltip { position: fixed; background-color: rgba(0, 0, 0, 0.8); color: white; padding: 5px 10px;
+                         border-radius: 4px; font-size: 12px; pointer-events: none; opacity: 0; transition: opacity 0.3s; z-index: 50; }
+    .body-viz .tooltip.visible { opacity: 1; }
+    .body-viz .welcome-message { text-align: center; padding: 20px; color: #666; }
+    .body-viz .welcome-message h2 { color: #0d5e63; font-size: 1.5rem; margin-bottom: 0.5rem; }
+    .body-viz .welcome-message p { margin-bottom: 15px; }
+    @media (max-width: 768px) {
+      .body-viz { padding: 3rem 1rem; }
+      .body-viz .metrics-container { max-width: none; }
+    }
+  </style>
+  <h2>Interactive Health Metrics 🫀</h2>
+  <p class="bv-intro">Click a part of the body to see what HealthX measures there.</p>
+
+  <div class="bv-container">
+    <div class="body-container">
+      <svg version="1.1" id="humanAnatomy" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="420px" height="780px" viewBox="0 0 420 780" enable-background="new 0 0 420 780" xml:space="preserve">
+        <g id="humanInner">
+          <!-- Human body outline -->
+          <path id="body-outline" fill="#FFDEC7" d="M375.86,438.039c-4.383-1.051-14.305-5.084-17.721-7.705c-3.414-2.625-9.121-5.25-10.98-10.928 c-8.719-26.635-6.174-42.584-12.33-80.583c-3.279-20.259-10.594-38.978-12.291-49.546c-5.002-31.152,0.314-68.261-9.955-100.304 c-8.758-27.333-23.908-41.438-41.4-44.698c-20.547-3.037-37.541-14.717-39.795-21.196c0.059-1.203,0.465-5.679,0.793-9.207 c4.123-3.525,6.537-7.708,7.357-11.811c1.736-8.662,4.16-12.907,4.16-12.907s3.189,1.093,4.959-1.936 c0.781-1.342,0.545-4.525,1.527-9.028c1.264-5.775,4.736-10.806-0.355-12.834c-2.934-1.165-4.52,0.494-4.52,0.494 c0.332-1.69,1.822-4.07,2.139-5.757c4.262-22.743-0.867-47.178-22.947-48.343c-8.394-0.442-10.479-0.458-24.623,1.443 c-23.828,3.204-25.584,26.232-23.307,40.744c0.81,5.156,2.608,9.326,2.658,12.186c0.001,0.001,0.002,0.002,0.004,0.002 c-1.595-1.072-3.429-1.382-4.965-0.77c-5.09,2.029-1.616,7.059-0.354,12.834c0.984,4.503,0.745,7.687,1.527,9.028 c1.769,3.029,4.958,1.936,4.958,1.936s2.399,4.245,4.133,12.907c0.822,4.107,3.251,8.295,7.385,11.823 c0.337,3.668,0.754,8.354,0.795,9.194c-2.256,6.479-19.213,18.159-39.761,21.196c-17.492,3.261-29.013,12.168-36.785,32.724 c-12.462,32.957-8.649,82.364-14.569,112.278c-2.078,10.5-9.012,29.288-12.291,49.546c-6.157,38-3.612,53.949-12.33,80.583 c-1.859,5.678-7.566,8.303-10.982,10.928c-3.414,2.617-13.337,6.654-17.719,7.705c-4.387,1.053-12.249,2.311-10.652,5.324 c1.592,3.008,10.973,3.93,15.565,3.357c4.594-0.572,8.902-2.443,12.412-0.27c3.508,2.172,2.364,6.092,1.015,9.525 c-1.356,3.438-2.306,5.842-3.521,8.936c-1.221,3.094-4.678,10.863-6.029,14.295c-1.354,3.439-6.797,11.219-1.717,12.424 c5.086,1.211,7.301-7.443,9.34-10.611c2.04-3.164,6.176-13.77,7.956-13.139c1.779,0.633-0.239,6.652-1.112,9.883 c-0.876,3.225-3.418,12.158-4.699,16.418c-1.282,4.262-3.459,7.77,0.665,9.393c4.126,1.625,5.53-4.969,5.53-4.969 s2.207-7.078,3.833-11.203c1.955-4.959,3.715-17.967,5.722-17.484c1.845,0.445,1.681,6.135,1.803,9.328 c0.125,3.189-0.082,10.957-0.033,15.205c0.046,4.25-0.938,8.068,3.287,8.375c4.221,0.301,3.621-6.111,3.621-6.111 s0.428-5.977,0.736-10.201c1.229-17.053,1.15-19.08,2.185-19.158c1.035-0.078,2.409,4.799,2.895,7.924 c0.472,3.031,1.129,10.461,1.644,14.508c0.512,4.051-0.004,7.803,4.057,7.629c4.061-0.178,2.782-6.229,2.782-6.229 s-0.248-5.75-0.419-9.816c-0.161-3.729-1.881-10.793-2.289-14.807c-0.382-3.178,2.616-10.561,3.377-16.92 c0.903-10.361-3.785-20.211-3.23-26.406c1.803-20.283,6.973-28.092,14.745-49.844c17.097-47.856,13.28-65.657,15.886-80.78 c2.605-15.122,10.261-24.323,14.427-40.698c5.112,20.145,7.377,54.859,6.403,76.693c-0.985,22.071-5.784,33.415-8.874,67.759 c-5.461,29.082,9.767,111.285,9.767,143.623c0,20.951-6.761,36.402-2.704,68.162c12.218,95.697,12.934,104.977,4.644,121.693 c-3.639,7.344-14.124,12.658-18.891,14.695s-11.323,6.408-17.261,8.039c-5.94,1.631-11.073,5.115-13.702,5.324 c-2.634,0.213-5.73,0.064-7.277,2.088c-1.55,2.027-1.46,4.814,1.659,7.197c3.114,2.383,8.34,1.688,8.34,1.688 c-1,0.877,6.705,4.803,11.274,2.691c0,0,2.694,1.32,7.279,2.111c4.58,0.787,15.077-1.311,20.319-3.973 c5.242-2.654,15.64-6.559,21.285-6.191c5.647,0.365,14.962,3.043,20.338,2.461c5.383-0.574,8.903-3.562,10.314-7.67 c1.411-4.105-1.256-12.566-3.064-16.664c-1.804-4.1-4.258-14.123-5.387-23.629c-1.456-12.289-2.07-54.711,2.704-72.016 c5.406-19.596,8.317-48.104,6.963-73.783c-1.35-25.682-1.963-22.494-1.227-34.037c0.442-6.928,6.283-64.115,11.111-101.697 c4.826,37.582,10.668,94.77,11.109,101.697c0.736,11.543,0.123,8.355-1.227,34.037c-1.354,25.68,1.557,54.188,6.963,73.783 c4.775,17.305,4.16,59.727,2.705,72.016c-1.129,9.506-3.584,19.529-5.389,23.629c-1.807,4.098-4.475,12.559-3.062,16.664 c1.41,4.107,4.932,7.096,10.314,7.67c5.375,0.582,14.691-2.096,20.338-2.461c5.646-0.367,16.043,3.537,21.285,6.191 c5.242,2.662,15.74,4.76,20.32,3.973c4.584-0.791,7.279-2.111,7.279-2.111c4.57,2.111,12.273-1.814,11.273-2.691 c0,0,5.227,0.695,8.34-1.688c3.119-2.383,3.209-5.17,1.66-7.197c-1.547-2.023-4.645-1.875-7.277-2.088 c-2.629-0.209-7.762-3.693-13.703-5.324c-5.938-1.631-12.494-6.002-17.26-8.039c-4.768-2.037-15.252-7.352-18.891-14.695 c-8.291-16.717-7.574-25.996,4.643-121.693c4.057-31.76-2.703-47.211-2.703-68.162c0-32.338,15.229-114.541,9.766-143.623 c-3.09-34.344-7.889-45.688-8.873-67.759c-0.975-21.834,1.291-56.548,6.402-76.693c4.166,16.375,11.822,25.576,14.428,40.698 c2.605,15.123-1.211,32.925,15.885,80.781c7.773,21.75,12.943,29.559,14.746,49.842c0.555,6.195-4.135,16.045-3.23,26.406 c0.76,6.359,3.758,13.744,3.377,16.92c-0.408,4.014-2.129,11.078-2.291,14.809c-0.17,4.064-0.418,9.814-0.418,9.814 s-1.279,6.051,2.783,6.229c4.059,0.174,3.543-3.578,4.057-7.629c0.514-4.047,1.172-11.477,1.643-14.508 c0.486-3.125,1.859-8.002,2.895-7.924s0.955,2.105,2.186,19.158c0.309,4.225,0.734,10.201,0.734,10.201s-0.598,6.412,3.623,6.111 c4.223-0.305,3.24-4.125,3.287-8.375c0.049-4.248-0.158-12.016-0.035-15.205c0.123-3.193-0.041-8.883,1.805-9.328 c2.006-0.482,3.766,12.525,5.721,17.484c1.627,4.125,3.834,11.203,3.834,11.203s1.402,6.594,5.529,4.969 c4.123-1.623,1.947-5.131,0.664-9.393c-1.279-4.26-3.822-13.193-4.697-16.418c-0.873-3.23-2.893-9.25-1.113-9.883 c1.781-0.631,5.916,9.975,7.957,13.139c2.039,3.168,4.254,11.822,9.34,10.611c5.078-1.205-0.363-8.984-1.717-12.424 c-1.352-3.432-4.809-11.201-6.031-14.295c-1.215-3.094-2.164-5.498-3.52-8.936c-1.35-3.434-2.494-7.354,1.014-9.525 c3.51-2.174,7.818-0.303,12.412,0.27s10.975-0.35,12.566-3.357C385.108,440.35,380.246,439.092,375.86,438.039z"/>
+          
+          <!-- Brain - for cognitive metrics -->
+          <path id="brain" class="body-part" data-metric="brain" fill="#FF9999" d="M210,100 Q240,70 210,40 Q180,70 210,100" opacity="0.7"/>
+          
+          <!-- Heart - for heart rate and ECG -->
+          <path id="heart" class="body-part" data-metric="heart" fill="#FF5555" d="M210,220 Q230,200 250,220 Q270,240 210,280 Q150,240 170,220 Q190,200 210,220" opacity="0.7"/>
+          
+          <!-- Lungs - for oxygen levels -->
+          <path id="lungs" class="body-part" data-metric="lungs" fill="#AACCFF" d="M180,230 Q160,260 170,300 Q180,320 190,310 L190,240 Z M240,230 Q260,260 250,300 Q240,320 230,310 L230,240 Z" opacity="0.7"/>
+          
+          <!-- Stomach - for BMR -->
+          <path id="stomach" class="body-part" data-metric="stomach" fill="#FFCC99" d="M210,350 Q240,340 250,370 Q260,400 210,420 Q160,400 170,370 Q180,340 210,350" opacity="0.7"/>
+          
+          <!-- Arms - for body fat -->
+          <path id="left-arm" class="body-part" data-metric="arms" fill="#DDDDDD" d="M150,250 Q120,300 100,350 Q90,370 100,380 Q110,385 120,360 Q140,310 160,270 Z" opacity="0.7"/>
+          <path id="right-arm" class="body-part" data-metric="arms" fill="#DDDDDD" d="M270,250 Q300,300 320,350 Q330,370 320,380 Q310,385 300,360 Q280,310 260,270 Z" opacity="0.7"/>
+          
+          <!-- Legs - for BMI -->
+          <path id="left-leg" class="body-part" data-metric="legs" fill="#DDDDDD" d="M190,450 Q180,550 170,650 Q168,670 180,675 Q192,670 190,650 Q195,550 200,450 Z" opacity="0.7"/>
+          <path id="right-leg" class="body-part" data-metric="legs" fill="#DDDDDD" d="M230,450 Q240,550 250,650 Q252,670 240,675 Q228,670 230,650 Q225,550 220,450 Z" opacity="0.7"/>
+          
+          <!-- Temperature indicator -->
+          <circle id="temperature" class="body-part" data-metric="temperature" cx="300" cy="150" r="15" fill="#FF9900" opacity="0.7"/>
+        </g>
+      </svg>
+      <div class="tooltip" id="tooltip"></div>
+    </div>
+    
+    <div class="metrics-container">
+      <div class="welcome-message" id="welcome-message">
+        <h2>Your Health at a Glance</h2>
+        <p>Click on different parts of the body to view your health metrics.</p>
+        <p>This interactive visualization helps you understand how your body is performing across different health indicators.</p>
+      </div>
+      
+      <!-- Brain Metrics -->
+      <div class="metric-card" id="brain-metrics">
+        <div class="metric-title">
+          <div class="icon">🧠</div>
+          <h3>Cognitive Health</h3>
+        </div>
+        <div class="metric-value">98% optimal</div>
+        <div class="metric-description">
+          <p>Your cognitive health indicators are excellent. Regular mental exercises and proper sleep contribute to optimal brain function.</p>
+          <p><strong>Recommendation:</strong> Continue with brain-stimulating activities and ensure 7-8 hours of quality sleep.</p>
+        </div>
+      </div>
+      
+      <!-- Heart Metrics -->
+      <div class="metric-card" id="heart-metrics">
+        <div class="metric-title">
+          <div class="icon">❤️</div>
+          <h3>Heart Rate & ECG</h3>
+        </div>
+        <div class="metric-value">75 BPM</div>
+        <div class="metric-description">
+          <p>Your resting heart rate is within the healthy range. ECG patterns show normal cardiac rhythm.</p>
+          <p><strong>Recommendation:</strong> Maintain regular cardiovascular exercise to keep your heart strong.</p>
+        </div>
+      </div>
+      
+      <!-- Lungs Metrics -->
+      <div class="metric-card" id="lungs-metrics">
+        <div class="metric-title">
+          <div class="icon">💨</div>
+          <h3>Oxygen Levels</h3>
+        </div>
+        <div class="metric-value">98% SpO₂</div>
+        <div class="metric-description">
+          <p>Your blood oxygen saturation is excellent. This indicates your lungs are efficiently transferring oxygen to your bloodstream.</p>
+          <p><strong>Recommendation:</strong> Continue with breathing exercises and aerobic activities.</p>
+        </div>
+      </div>
+      
+      <!-- Temperature Metrics -->
+      <div class="metric-card" id="temperature-metrics">
+        <div class="metric-title">
+          <div class="icon">🌡️</div>
+          <h3>Body Temperature</h3>
+        </div>
+        <div class="metric-value">36.8°C</div>
+        <div class="metric-description">
+          <p>Your body temperature is normal, indicating no signs of fever or hypothermia.</p>
+          <p><strong>Recommendation:</strong> Monitor your temperature if you feel unwell or experience unusual symptoms.</p>
+        </div>
+      </div>
+      
+      <!-- Stomach Metrics (BMR) -->
+      <div class="metric-card" id="stomach-metrics">
+        <div class="metric-title">
+          <div class="icon">🔥</div>
+          <h3>Basal Metabolic Rate</h3>
+        </div>
+        <div class="metric-value">1,720 calories/day</div>
+        <div class="metric-description">
+          <p>Your BMR indicates the number of calories your body needs at rest. This is influenced by factors like age, gender, weight, and height.</p>
+          <p><strong>Recommendation:</strong> Adjust your caloric intake based on your activity level and fitness goals.</p>
+        </div>
+      </div>
+      
+      <!-- Arms Metrics (Body Fat) -->
+      <div class="metric-card" id="arms-metrics">
+        <div class="metric-title">
+          <div class="icon">💪</div>
+          <h3>Body Fat Percentage</h3>
+        </div>
+        <div class="metric-value">18%</div>
+        <div class="metric-description">
+          <p>Your body fat percentage is within the healthy range. Body fat is essential for hormone regulation and energy storage.</p>
+          <p><strong>Recommendation:</strong> Maintain a balance of strength training and cardiovascular exercise.</p>
+        </div>
+      </div>
+      
+      <!-- Legs Metrics (BMI) -->
+      <div class="metric-card" id="legs-metrics">
+        <div class="metric-title">
+          <div class="icon">⚖️</div>
+          <h3>Body Mass Index</h3>
+        </div>
+        <div class="metric-value">23.5 kg/m²</div>
+        <div class="metric-description">
+          <p>Your BMI falls within the normal weight range. BMI is a measure of body fat based on height and weight.</p>
+          <p><strong>Recommendation:</strong> Maintain a balanced diet and regular physical activity to keep your BMI in the healthy range.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const bodyParts = document.querySelectorAll('.body-part');
+      const metricCards = document.querySelectorAll('.metric-card');
+      const welcomeMessage = document.getElementById('welcome-message');
+      const tooltip = document.getElementById('tooltip');
+      
+      // Map body parts to their descriptions for tooltips
+      const tooltipDescriptions = {
+        'brain': 'Cognitive Health',
+        'heart': 'Heart Rate & ECG',
+        'lungs': 'Oxygen Levels',
+        'temperature': 'Body Temperature',
+        'stomach': 'Basal Metabolic Rate',
+        'arms': 'Body Fat Percentage',
+        'legs': 'Body Mass Index'
+      };
+      
+      // Show tooltip on hover
+      bodyParts.forEach(part => {
+        part.addEventListener('mousemove', function(e) {
+          const metric = this.getAttribute('data-metric');
+          tooltip.textContent = tooltipDescriptions[metric];
+          tooltip.style.left = (e.clientX + 10) + 'px';
+          tooltip.style.top = (e.clientY + 10) + 'px';
+          tooltip.classList.add('visible');
+        });
+        
+        part.addEventListener('mouseout', function() {
+          tooltip.classList.remove('visible');
+        });
+        
+        // Show metric details on click
+        part.addEventListener('click', function() {
+          const metric = this.getAttribute('data-metric');
+          
+          // Reset all body parts and metric cards
+          bodyParts.forEach(p => p.classList.remove('active'));
+          metricCards.forEach(card => card.classList.remove('active'));
+          
+          // Activate selected body part and corresponding metric card
+          this.classList.add('active');
+          document.getElementById(`${metric}-metrics`).classList.add('active');
+          
+          // Hide welcome message
+          welcomeMessage.style.display = 'none';
+        });
+      });
+    });
+  </script>
+</section>

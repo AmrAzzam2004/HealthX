@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Doctors | Health Monitoring System</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/header.css') }}">
+    <style>
+        .doctors-header { background: linear-gradient(to right, #4f46e5, #4338ca); }
+        /* base.css styles every <button>; keep these compact */
+        button.small, button.small:hover { transform: none; box-shadow: none; padding: .45rem .9rem; font-size: .875rem; }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    {% include 'navigation.html' %}
+
+    <div class="max-w-4xl mx-auto mt-16 mb-10 px-4">
+        <div class="bg-white rounded-xl shadow-md overflow-hidden">
+            <div class="doctors-header p-6 text-white">
+                <h2 class="text-2xl font-bold"><i class="fas fa-user-doctor mr-2"></i>My Doctors</h2>
+                <p class="text-indigo-100 mt-1">Find your doctor by name and give them access to your health reports.</p>
+            </div>
+
+            <div class="p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-3"><i class="fas fa-user-check text-indigo-600 mr-2"></i>Doctors with access</h3>
+                <div id="myDoctors" class="space-y-3"><p class="text-gray-500">Loading…</p></div>
+
+                <h3 class="text-lg font-semibold text-gray-800 mt-8 mb-3"><i class="fas fa-magnifying-glass text-indigo-600 mr-2"></i>Find a doctor</h3>
+                <form id="searchForm" class="flex gap-3">
+                    <input id="query" required minlength="2" placeholder="Doctor's name, e.g. Ahmed"
+                           class="flex-1 border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                    <button class="small bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg">
+                        <i class="fas fa-search mr-1"></i> Search
+                    </button>
+                </form>
+                <div id="results" class="space-y-3 mt-4"></div>
+
+                <div class="mt-8 bg-indigo-50 rounded-lg p-4 text-sm text-gray-700">
+                    <i class="fas fa-shield-halved text-indigo-700 mr-1"></i>
+                    A doctor sees only your <b>name, age, gender and health reports</b>, and only after you give access.
+                    You can remove access at any time.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function esc(s) {
+            return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+        }
+        function row(d, action) {
+            const info = [d.specialization, d.hospital].filter(Boolean).map(esc).join(' · ');
+            return `<div class="flex items-center justify-between border rounded-lg p-4 ${d.has_access ? 'border-green-300 bg-green-50' : 'border-gray-200'}">
+                <div class="flex items-center">
+                    <i class="fas fa-user-doctor text-2xl mr-4 ${d.has_access ? 'text-green-600' : 'text-indigo-400'}"></i>
+                    <div>
+                        <div class="font-semibold text-gray-800">${esc(d.name)}</div>
+                        <div class="text-sm text-gray-500">${info}${d.granted_at ? ' · access since ' + new Date(d.granted_at).toLocaleDateString() : ''}</div>
+                    </div>
+                </div>${action}</div>`;
+        }
+        const removeBtn = d => `<button onclick="removeAccess(${d.doctor_id})" class="small bg-white border border-red-300 text-red-600 hover:bg-red-50 rounded-lg"><i class="fas fa-user-xmark mr-1"></i>Remove access</button>`;
+        const giveBtn = d => d.has_access
+            ? '<span class="text-green-700 font-semibold text-sm"><i class="fas fa-check mr-1"></i>Has access</span>'
+            : `<button onclick="giveAccess(${d.doctor_id})" class="small bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg"><i class="fas fa-key mr-1"></i>Give access</button>`;
+
+        async function api(url, options) {
+            const res = await fetch(url, options);
+            if (res.status === 401) { window.location = '/login'; throw new Error('login'); }
+            return [res, await res.json()];
+        }
+        async function loadMine() {
+            const [, data] = await api('/api/my-doctors');
+            const box = document.getElementById('myDoctors');
+            box.innerHTML = data.doctors.length ? data.doctors.map(d => row(d, removeBtn(d))).join('')
+                : '<p class="text-gray-500">No doctor has access yet. Search for your doctor below.</p>';
+        }
+        async function search() {
+            const q = document.getElementById('query').value.trim();
+            const [res, data] = await api('/api/doctors/search?q=' + encodeURIComponent(q));
+            const box = document.getElementById('results');
+            if (!res.ok) { box.innerHTML = `<p class="text-red-600">${esc(data.message)}</p>`; return; }
+            box.innerHTML = data.doctors.length ? data.doctors.map(d => row(d, giveBtn(d))).join('')
+                : '<p class="text-gray-500">No doctor found with that name. Ask your doctor to create an account in the HealthX doctor portal.</p>';
+        }
+        async function giveAccess(id) {
+            if (!confirm('Give this doctor access to your health reports?')) return;
+            await api('/api/my-doctors', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({doctor_id: id})});
+            loadMine(); search();
+        }
+        async function removeAccess(id) {
+            if (!confirm('Remove this doctor\'s access to your reports?')) return;
+            await api('/api/my-doctors/' + id, {method: 'DELETE'});
+            loadMine();
+            if (document.getElementById('query').value.trim().length >= 2) search();
+        }
+        document.getElementById('searchForm').addEventListener('submit', e => { e.preventDefault(); search(); });
+        loadMine();
+    </script>
+</body>
+</html>

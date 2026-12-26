@@ -1,0 +1,22 @@
+.call-to-action {
+    background: linear-gradient(to right, var(--primary), var(--primary-dark));
+    color: white;
+    padding: 4rem 2rem;
+    text-align: center;
+    margin: 2rem 0 0;   /* last section before the footer: no gap below it */
+}
+
+.call-to-action h2 {
+    font-size: 2.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.call-to-action p {
+    font-size: 1.25rem;
+    margin-bottom: 2rem;
+}
+
+.call-to-action button {
+    background: white;
+    color: var(--primary);
+}

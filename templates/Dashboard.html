@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Monitoring Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.1/moment.min.js"></script>
+
+    <style>
+        .stat-card {
+            background-color: white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        .chart-container {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        .status-normal { color: #10B981; }
+        .status-warning { color: #F59E0B; }
+        .status-danger { color: #EF4444; }
+        .status-waiting { color: #6B7280; }
+    </style>
+</head>
+<body class="bg-gray-100">
+    {% include 'navigation.html' %}
+    <div class="container mx-auto px-4 py-8">
+        <!-- Stats Cards Row -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            <!-- Heart Rate Card -->
+            <div class="stat-card">
+                <div class="text-sm text-gray-500">Heart Rate</div>
+                <div class="text-2xl font-bold" id="heartRateValue">--</div>
+                <div class="text-sm" id="heartRateStatus">BPM</div>
+            </div>
+            
+            <!-- SpO2 Card -->
+            <div class="stat-card">
+                <div class="text-sm text-gray-500">SpO2</div>
+                <div class="text-2xl font-bold" id="spo2Value">--</div>
+                <div class="text-sm" id="spo2Status">%</div>
+            </div>
+            
+            <!-- Temperature Card -->
+            <div class="stat-card">
+                <div class="text-sm text-gray-500">Temperature</div>
+                <div class="text-2xl font-bold" id="tempValue">--</div>
+                <div class="text-sm" id="tempStatus">°C</div>
+            </div>
+            
+            <!-- ECG Status Card -->
+            <div class="stat-card">
+                <div class="text-sm text-gray-500">ECG Status</div>
+                <div class="text-2xl font-bold" id="ecgStatusValue">--</div>
+                <div class="text-sm" id="ecgStatusText">Status</div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- ECG Chart -->
+            <div class="chart-container">
+                <h2 class="text-xl font-semibold mb-4">ECG Signal</h2>
+                <canvas id="ecgChart"></canvas>
+                <div class="mt-2 text-sm text-gray-500">
+                    Last update: <span id="ecgLastUpdate">--</span>
+                </div>
+            </div>
+            
+            <!-- Vitals History Chart -->
+            <div class="chart-container">
+                <h2 class="text-xl font-semibold mb-4">Vitals History</h2>
+                <canvas id="vitalsChart"></canvas>
+                <div class="mt-2 text-sm text-gray-500">
+                    Last update: <span id="vitalsLastUpdate">--</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analysis and Alerts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- ML Analysis -->
+            <div class="chart-container">
+                <h2 class="text-xl font-semibold mb-4">ECG Analysis</h2>
+                <div id="mlAnalysisResults">
+                    <p class="status-waiting">Loading analysis...</p>
+                </div>
+            </div>
+            
+            <!-- Health Alerts -->
+            <div class="chart-container">
+                <h2 class="text-xl font-semibold mb-4">Health Alerts</h2>
+                <div id="healthAlerts">
+                    <p class="status-waiting">Loading alerts...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Initialize Charts
+        const ecgChart = new Chart(
+            document.getElementById('ecgChart').getContext('2d'),
+            {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'ECG Signal',
+                        data: [],
+                        borderColor: '#3B82F6',
+                        borderWidth: 1,
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        x: { title: { display: true, text: 'Samples' } },
+                        y: { title: { display: true, text: 'Amplitude' } }
+                    }
+                }
+            }
+        );
+
+        const vitalsChart = new Chart(
+            document.getElementById('vitalsChart').getContext('2d'),
+            {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: 'Heart Rate',
+                            data: [],
+                            borderColor: '#EF4444',
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'SpO2',
+                            data: [],
+                            borderColor: '#10B981',
+                            yAxisID: 'y1'
+                        },
+                        {
+                            label: 'Temperature',
+                            data: [],
+                            borderColor: '#F59E0B',
+                            yAxisID: 'y2'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        x: { title: { display: true, text: 'Time' } },
+                        y: { 
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: { display: true, text: 'Heart Rate (BPM)' },
+                            min: 40,
+                            max: 180
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: { display: true, text: 'SpO2 (%)' },
+                            min: 80,
+                            max: 100,
+                            grid: { drawOnChartArea: false }
+                        },
+                        y2: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: { display: true, text: 'Temp (°C)' },
+                            min: 35,
+                            max: 41,
+                            grid: { drawOnChartArea: false }
+                        }
+                    }
+                }
+            }
+        );
+
+        // Debug function to log API responses
+        function logResponse(endpoint, data) {
+            console.log(`API Response from ${endpoint}:`, data);
+        }
+
+        // Data Fetching Functions
+        async function fetchLatestVitals() {
+            try {
+                console.log("Fetching latest vitals data...");
+                
+                // Fetch ECG data (includes heart rate)
+                const ecgResponse = await fetch('/api/ecg?limit=1');
+                const ecgData = await ecgResponse.json();
+                logResponse('/api/ecg', ecgData);
+                
+                if (ecgData.ecg_readings && ecgData.ecg_readings.length > 0) {
+                    const latestECG = ecgData.ecg_readings[0];
+                    
+                    // Update heart rate display
+                    document.getElementById('heartRateValue').textContent = latestECG.heart_rate || '--';
+                    
+                    // Update ECG chart
+                    if (latestECG.reading_data && Array.isArray(latestECG.reading_data)) {
+                        // If reading_data is already an array, use it directly
+                        ecgChart.data.labels = latestECG.reading_data.map((_, i) => i);
+                        ecgChart.data.datasets[0].data = latestECG.reading_data;
+                        ecgChart.update();
+                    } else if (latestECG.reading_data && typeof latestECG.reading_data === 'string') {
+                        // If reading_data is a string, try to parse it
+                        try {
+                            const ecgPoints = JSON.parse(latestECG.reading_data);
+                            ecgChart.data.labels = ecgPoints.map((_, i) => i);
+                            ecgChart.data.datasets[0].data = ecgPoints;
+                            ecgChart.update();
+                        } catch (e) {
+                            console.error("Error parsing ECG data:", e);
+                        }
+                    }
+                    
+                    // Update ECG status
+                    document.getElementById('ecgStatusValue').textContent = latestECG.rhythm_status || '--';
+                    document.getElementById('ecgStatusText').textContent = latestECG.class_name || 'Status';
+                    
+                    // Update last update time
+                    if (latestECG.recording_time) {
+                        document.getElementById('ecgLastUpdate').textContent = 
+                            moment(latestECG.recording_time).format('MMM D, h:mm:ss A');
+                    }
+                }
+
+                // Fetch vitals history
+                const vitalsResponse = await fetch('/api/vitals_history?limit=20');
+                const vitalsData = await vitalsResponse.json();
+                logResponse('/api/vitals_history', vitalsData);
+                
+                if (vitalsData.status === 'success' && vitalsData.history) {
+                    const history = vitalsData.history;
+                    
+                    // Update vitals chart
+                    vitalsChart.data.labels = history.timestamps;
+                    vitalsChart.data.datasets[0].data = history.heart_rates;
+                    vitalsChart.data.datasets[1].data = history.spo2_levels;
+                    vitalsChart.data.datasets[2].data = history.temperatures;
+                    vitalsChart.update();
+                    
+                    // Update last update time
+                    document.getElementById('vitalsLastUpdate').textContent = moment().format('MMM D, h:mm:ss A');
+                    
+                    // Update SpO2 and Temp from latest values
+                    if (history.spo2_levels && history.spo2_levels.length > 0) {
+                        const lastValidSpo2 = history.spo2_levels.filter(val => val !== null).pop();
+                        document.getElementById('spo2Value').textContent = lastValidSpo2 || '--';
+                    }
+                    
+                    if (history.temperatures && history.temperatures.length > 0) {
+                        const lastValidTemp = history.temperatures.filter(val => val !== null).pop();
+                        document.getElementById('tempValue').textContent = lastValidTemp || '--';
+                    }
+                } else {
+                    // Fallback to individual endpoints if vitals_history fails
+                    console.log("Falling back to individual endpoints for vitals data");
+                    
+                    // Fetch temperature data
+                    const tempResponse = await fetch('/api/temperature?limit=1');
+                    const tempData = await tempResponse.json();
+                    logResponse('/api/temperature', tempData);
+                    
+                    if (tempData.temperature_readings && tempData.temperature_readings.length > 0) {
+                        const latestTemp = tempData.temperature_readings[0];
+                        document.getElementById('tempValue').textContent = latestTemp.temperature_value || '--';
+                    }
+                    
+                    // Fetch SpO2 data
+                    const spo2Response = await fetch('/api/oximeter?limit=1');
+                    const spo2Data = await spo2Response.json();
+                    logResponse('/api/oximeter', spo2Data);
+                    
+                    if (spo2Data.oximeter_readings && spo2Data.oximeter_readings.length > 0) {
+                        const latestSpo2 = spo2Data.oximeter_readings[0];
+                        document.getElementById('spo2Value').textContent = latestSpo2.oxygen_level || '--';
+                    }
+                }
+
+                // Fetch ML analysis
+                const mlResponse = await fetch('/api/ml_analysis_results?limit=1');
+                const mlData = await mlResponse.json();
+                logResponse('/api/ml_analysis_results', mlData);
+                
+                if (mlData.status === 'success' && mlData.data && mlData.data.length > 0) {
+                    const analysis = mlData.data[0];
+                    const mlResultsDiv = document.getElementById('mlAnalysisResults');
+                    
+                    mlResultsDiv.innerHTML = `
+                        <div class="p-3 rounded-lg ${analysis.result_status === 'Normal' ? 'bg-green-50' : 'bg-red-50'}">
+                            <h3 class="font-bold ${analysis.result_status === 'Normal' ? 'text-green-700' : 'text-red-700'}">
+                                <i class="fas ${analysis.result_status === 'Normal' ? 'fa-check-circle' : 'fa-exclamation-triangle'} mr-2"></i>
+                                ${analysis.class_name || 'Analysis'}
+                            </h3>
+                            <p class="text-sm">${analysis.result_status} - ${moment(analysis.recording_time).format('MMM D, h:mm A')}</p>
+                        </div>
+                    `;
+                }
+
+                // Fetch health alerts
+                const alertsResponse = await fetch('/api/diseases?limit=5');
+                const alertsData = await alertsResponse.json();
+                logResponse('/api/diseases', alertsData);
+                
+                if (alertsData.diseases && alertsData.diseases.length > 0) {
+                    const alertsDiv = document.getElementById('healthAlerts');
+                    alertsDiv.innerHTML = alertsData.diseases.map(disease => `
+                        <div class="p-3 mb-2 rounded-lg ${disease.disease_type.includes('Abnormality') ? 'bg-red-50' : 'bg-yellow-50'}">
+                            <h3 class="font-bold ${disease.disease_type.includes('Abnormality') ? 'text-red-700' : 'text-yellow-700'}">
+                                <i class="fas ${disease.disease_type.includes('Abnormality') ? 'fa-exclamation-triangle' : 'fa-info-circle'} mr-2"></i>
+                                ${disease.disease_type}
+                            </h3>
+                            <p class="text-sm">${moment(disease.time).format('MMM D, h:mm A')}</p>
+                        </div>
+                    `).join('');
+                } else {
+                    document.getElementById('healthAlerts').innerHTML = '<p>No health alerts found.</p>';
+                }
+
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
+        }
+
+        // Initial data fetch
+        fetchLatestVitals();
+        
+        // Refresh data every 5 seconds
+        setInterval(fetchLatestVitals, 5000);
+        
+        // Display a message when data is refreshed
+        console.log("Dashboard initialized. Data will refresh every 5 seconds.");
+    </script>
+</body>
+</html>

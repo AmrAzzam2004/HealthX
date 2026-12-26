@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+docs/
+video/
+
+
+.env
+
+# Recorded sensor data
+recordings/
+ecg_data_*.json
+
+
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile | Doctor Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Core Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <!-- Header/Navigation -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/header.css') }}">
+    <!-- Profile Specific Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+    <!-- Form Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+    <!-- Footer -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/footer.css') }}">
+    <style>
+        .edit-profile-container {
+            max-width: 1000px;
+            margin: 2rem auto;
+        }
+        .form-header {
+            background: linear-gradient(to right, #4f46e5, #4338ca);
+        }
+        input:focus, textarea:focus, select:focus {
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+            border-color: #4f46e5;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Include navigation component -->
+    {% include 'navigation.html' %}
+
+    <div class="edit-profile-container bg-white rounded-xl shadow-md overflow-hidden mt-16">
+        <div class="form-header p-6 text-white">
+            <h2 class="text-2xl font-bold flex items-center">
+                <i class="fas fa-user-md mr-3"></i>
+                Edit Doctor Profile
+            </h2>
+            <p class="text-indigo-100 mt-1">Update your professional information</p>
+        </div>
+        
+        <div class="p-6 md:p-8">
+            {% if doctor %}
+            <form method="POST" action="{{ url_for('edit_doctor_profile') }}" class="space-y-6">
+                {# Personal Information Section #}
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b border-gray-200">
+                    <i class="fas fa-user-tie mr-2 text-indigo-600"></i> Personal Information
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="first-name" class="block text-sm font-medium text-gray-700">First Name <span class="text-red-500">*</span></label>
+                        <input type="text" id="first-name" name="first_name" value="{{ doctor.first_name or '' }}" required
+                               class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                    </div>
+                    
+                    <div>
+                        <label for="last-name" class="block text-sm font-medium text-gray-700">Last Name <span class="text-red-500">*</span></label>
+                        <input type="text" id="last-name" name="last_name" value="{{ doctor.last_name or '' }}" required
+                               class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                    </div>
+                </div>
+                
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700">Email Address <span class="text-red-500">*</span></label>
+                    <input type="email" id="email" name="email" value="{{ doctor.email or '' }}" required
+                           class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                </div>
+                
+                <div>
+                    <label for="phone" class="block text-sm font-medium text-gray-700">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" value="{{ doctor.phone or '' }}" 
+                           class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                </div>
+
+                {# Professional Information Section #}
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 pt-6 border-t border-gray-200">
+                    <i class="fas fa-briefcase-medical mr-2 text-indigo-600"></i> Professional Information
+                </h3>
+                
+                <div>
+                    <label for="specialization" class="block text-sm font-medium text-gray-700">Specialization <span class="text-red-500">*</span></label>
+                    <input type="text" id="specialization" name="specialization" value="{{ doctor.specialization or '' }}" required
+                           class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"
+                           placeholder="Cardiology, Neurology, etc.">
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="license_number" class="block text-sm font-medium text-gray-700">License Number <span class="text-red-500">*</span></label>
+                        <input type="text" id="license_number" name="license_number" value="{{ doctor.license_number or '' }}" required
+                               class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                    </div>
+                    
+                    <div>
+                        <label for="hospital_affiliation" class="block text-sm font-medium text-gray-700">Hospital Affiliation</label>
+                        <input type="text" id="hospital_affiliation" name="hospital_affiliation" value="{{ doctor.hospital_affiliation or '' }}"
+                               class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                    </div>
+                </div>
+
+                {# Password Change Section #}
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 pt-6 border-t border-gray-200">
+                    <i class="fas fa-lock mr-2 text-indigo-600"></i> Change Password
+                </h3>
+                <div class="space-y-6">
+                    <div>
+                        <label for="current-password" class="block text-sm font-medium text-gray-700">Current Password</label>
+                        <input type="password" id="current-password" name="current_password"
+                               class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                    </div>
+                    <div>
+                        <label for="new-password" class="block text-sm font-medium text-gray-700">New Password (min 8 chars)</label>
+                        <input type="password" id="new-password" name="new_password" minlength="8"
+                               class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                    </div>
+                    <div>
+                        <label for="confirm-password" class="block text-sm font-medium text-gray-700">Confirm New Password</label>
+                        <input type="password" id="confirm-password" name="confirm_password" minlength="8"
+                               class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-3 pt-6 border-t border-gray-200">
+                    <a href="{{ url_for('doctor_profile') }}" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150">
+                        Cancel
+                    </a>
+                    <button type="submit" 
+                            class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150">
+                        <i class="fas fa-save mr-2"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+            {% else %}
+             <div class="text-center p-8">
+                <p class="text-red-600 font-semibold">Could not load doctor profile data for editing.</p>
+                <p class="text-gray-500 mt-2">Please ensure you are logged in and try again.</p>
+                <a href="{{ url_for('doctor_login') }}" class="mt-4 inline-block text-indigo-600 hover:underline">Go to Login</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.querySelector('form');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    // Password change validation
+                    const currentPassword = document.getElementById('current-password');
+                    const newPassword = document.getElementById('new-password');
+                    const confirmPassword = document.getElementById('confirm-password');
+                    
+                    // Only validate if any password field has content
+                    if (currentPassword.value || newPassword.value || confirmPassword.value) {
+                        if (!currentPassword.value) {
+                            e.preventDefault();
+                            alert('Please enter your current password to change your password.');
+                            currentPassword.focus();
+                            return;
+                        }
+                        
+                        if (!newPassword.value) {
+                            e.preventDefault();
+                            alert('Please enter a new password.');
+                            newPassword.focus();
+                            return;
+                        }
+                        
+                        if (newPassword.value.length < 8) {
+                            e.preventDefault();
+                            alert('New password must be at least 8 characters long.');
+                            newPassword.focus();
+                            return;
+                        }
+                        
+                        if (newPassword.value !== confirmPassword.value) {
+                            e.preventDefault();
+                            alert('New passwords do not match!');
+                            confirmPassword.focus();
+                            return;
+                        }
+                    }
+                    
+                    // License number validation
+                    const licenseNumber = document.getElementById('license_number');
+                    if (!licenseNumber.value || licenseNumber.value.trim().length < 5) {
+                        e.preventDefault();
+                        alert('Please enter a valid medical license number');
+                        licenseNumber.focus();
+                        return;
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

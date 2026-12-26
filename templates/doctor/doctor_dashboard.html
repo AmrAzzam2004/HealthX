@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Patients | HealthX Doctor Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 min-h-screen">
+    {% include 'doctor/_nav.html' %}
+
+    <main class="max-w-5xl mx-auto px-4 py-8">
+        <h1 class="text-2xl font-bold text-gray-800">My Patients</h1>
+        <p class="text-gray-600 mb-6">Patients who found you by name and gave you access to their health reports.</p>
+
+        {% if patients %}
+        <div class="bg-white rounded-xl shadow overflow-x-auto">
+            <table class="w-full text-left whitespace-nowrap">
+                <thead class="bg-indigo-50 text-indigo-900 text-sm">
+                    <tr>
+                        <th class="px-4 py-3">Patient</th>
+                        <th class="px-4 py-3">Age / Gender</th>
+                        <th class="px-4 py-3">Reports</th>
+                        <th class="px-4 py-3">Last problem</th>
+                        <th class="px-4 py-3">Access since</th>
+                        <th class="px-4 py-3"></th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y">
+                    {% for p in patients %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 font-semibold text-gray-800">{{ p.first_name }} {{ p.last_name }}</td>
+                        <td class="px-4 py-3 text-gray-600">{{ p.age if p.age is not none else '--' }} · {{ p.gender }}</td>
+                        <td class="px-4 py-3">
+                            {% if p.report_count %}
+                            <span class="px-2 py-1 rounded-full bg-red-100 text-red-700 text-sm font-semibold">{{ p.report_count }}</span>
+                            {% else %}
+                            <span class="px-2 py-1 rounded-full bg-green-100 text-green-700 text-sm">0</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-3 text-gray-600 text-sm">{{ p.last_report.strftime('%d %b %Y, %H:%M') if p.last_report else 'None' }}</td>
+                        <td class="px-4 py-3 text-gray-600 text-sm">{{ p.granted_at.strftime('%d %b %Y') }}</td>
+                        <td class="px-4 py-3 text-right">
+                            <a href="{{ url_for('doctor_patient', user_id=p.user_id) }}"
+                               class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-3 py-2 rounded-lg">
+                                <i class="fas fa-file-medical mr-1"></i>View reports
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="bg-white rounded-xl shadow p-6 text-gray-600">
+            <i class="fas fa-user-clock text-indigo-500 mr-2"></i>No patients yet. Patients can find you by your name on their
+            <b>My Doctors</b> page and give you access to their reports.
+        </div>
+        {% endif %}
+    </main>
+</body>
+</html>

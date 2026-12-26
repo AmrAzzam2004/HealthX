@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Monitoring System - Main Page</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/recharts/2.12.0/Recharts.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <h1>Health Monitoring System 🩺</h1>
+        <nav>
+            <ul>
+                <li><a href="#home" onclick="showPage('home')">Home</a></li>
+                <li><a href="#dashboard" onclick="showPage('dashboard')">Dashboard</a></li>
+                <li><a href="{{ url_for('bmi') }}">BMI</a></li>
+
+                <li><a href="#register" onclick="showPage('register')">Register</a></li>
+                <li><a href="#login" onclick="showPage('login')">Login</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <div id="home" class="page">
+            <!-- Hero Section -->
+            <section class="hero">
+                <h2>Your Health, Your Data 🏥</h2>
+                <p>Monitor your health metrics in real-time and make informed decisions about your well-being. Stay on top of your fitness goals, track your vital signs, and improve your quality of life with data-backed insights.</p>
+                <p><strong>Take control of your health by understanding how your body functions on a day-to-day basis. Health is wealth, and our dashboard is here to help you keep track of it all! 💪</strong></p>
+                <button id="goToMetricsBtn">Get Started 🚀</button>
+            </section>
+
+            <!-- About Section -->
+            <section class="about">
+                <h2>About Us 🤔</h2>
+                <p>Welcome to the Health Monitoring System! We provide an easy-to-use platform for tracking and managing essential health metrics. Our goal is to empower individuals to take control of their health by offering a comprehensive tool for monitoring heart health, fitness progress, and more.</p>
+                <p><strong>Why Health Metrics?</strong> In today’s fast-paced world, it’s easy to neglect your health. Tracking your health data helps you stay aware of potential risks and empowers you to make lifestyle changes. Whether you're looking to optimize your fitness routine, detect early signs of health issues, or maintain a balanced lifestyle, our dashboard is your one-stop health tracker.</p>
+                <p>We believe that everyone deserves access to the information that will help them lead a healthier, more fulfilling life. With our platform, you can track, analyze, and improve your health at your own pace. 🌟</p>
+            </section>
+
+            <!-- Key Features Section -->
+            <section class="features">
+                <h2>Key Features 💡</h2>
+                <div class="feature-list">
+                    <div class="feature">
+                        <h3>ECG Monitoring 📉</h3>
+                        <p>Track your heart activity in real-time to detect irregularities and improve heart health. Our ECG monitoring tool provides detailed insights into your heart's rhythm and overall cardiovascular health.</p>
+                        <p><strong>Why it's important:</strong> Heart disease is one of the leading causes of death worldwide. Early detection of arrhythmias, irregular heartbeats, or other cardiac conditions can significantly improve outcomes. Stay ahead of potential issues and protect your heart with real-time ECG tracking!</p>
+                        <p><strong>Pro Tip:</strong> Regularly monitoring your heart rate variability (HRV) can give you deeper insights into your stress levels and recovery after exercise.</p>
+                    </div>
+                    <div class="feature">
+                        <h3>Pulse Rate Tracking ❤️</h3>
+                        <p>Stay informed about your heart rate and take action to maintain a healthy rhythm. Pulse rate is a key indicator of overall heart health and can reveal a lot about your fitness level.</p>
+                        <p><strong>Why it's important:</strong> A healthy heart rate can indicate good cardiovascular health, while an abnormal pulse rate may signal issues such as stress, dehydration, or more severe heart conditions. Monitor your pulse rate regularly to keep your heart in check.</p>
+                        <p><strong>Pro Tip:</strong> Monitoring your resting heart rate can give you insights into your fitness level. A lower resting heart rate typically indicates a stronger heart.</p>
+                    </div>
+                    <div class="feature">
+                        <h3>Temperature Check 🌡️</h3>
+                        <p>Monitor your body temperature easily and stay on top of your health. Your body temperature is a good indicator of your overall health and can be a sign of infections or inflammation.</p>
+                        <p><strong>Why it's important:</strong> Abnormal temperature readings can be the first sign of a fever, infection, or inflammatory condition. Stay alert and take action early by regularly checking your temperature, especially when you feel unwell.</p>
+                        <p><strong>Pro Tip:</strong> Keeping track of temperature fluctuations over time can help you identify patterns that may be related to your immune system or seasonal illnesses.</p>
+                    </div>
+                    <div class="feature">
+                        <h3>Oxygen Level Monitoring 💨</h3>
+                        <p>Check your blood oxygen levels anytime, anywhere. Oxygen saturation is essential for your body's cells to function properly, and monitoring it can help detect underlying respiratory issues.</p>
+                        <p><strong>Why it's important:</strong> Low oxygen levels can lead to fatigue, dizziness, and even be a sign of respiratory conditions such as sleep apnea or asthma. By staying on top of your oxygen levels, you can take immediate action if you’re experiencing issues with your lungs or breathing.</p>
+                        <p><strong>Pro Tip:</strong> Pay attention to your oxygen levels during physical activities like exercise. A sudden drop in oxygen levels can signal the need for a break or a change in your workout routine.</p>
+                    </div>
+                    <div class="feature">
+                        <h3>BMR & BMI Calculators 🔥</h3>
+                        <p>Understand your body composition with accurate calculations of your Basal Metabolic Rate (BMR) and Body Mass Index (BMI). These metrics give you a clear understanding of your weight, metabolism, and body fat distribution.</p>
+                        <p><strong>Why it's important:</strong> BMR and BMI are fundamental tools for weight management. Knowing your BMR helps you understand how many calories your body needs to function at rest, while BMI helps you assess whether you’re at a healthy weight for your height.</p>
+                        <p><strong>Pro Tip:</strong> While BMI is a useful indicator of overall health, it doesn’t account for muscle mass or fat distribution. For a more complete picture, pair it with body fat percentage measurements.</p>
+                    </div>
+                    <div class="feature">
+                        <h3>Body Fat Analysis ⚖️</h3>
+                        <p>Analyze your body fat percentage to get a clearer picture of your fitness level. Body fat analysis provides deeper insights into the health of your muscles and organs, not just your weight.</p>
+                        <p><strong>Why it's important:</strong> Tracking body fat percentage helps you focus on fat loss rather than just weight loss, which is a better indicator of overall health. A lower body fat percentage generally means you're more fit and less prone to chronic diseases.</p>
+                        <p><strong>Pro Tip:</strong> Regular body fat analysis can also help you track muscle gain over time, providing an excellent motivation boost for those trying to build lean muscle.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Advantages Section -->
+            <section class="advantages">
+                <h2>Why You Need This Dashboard 🏃‍♂️</h2>
+                <p>Your health is the most important thing in life, and our platform helps you monitor and track it every day.</p>
+                <ul>
+                    <li>🔍 <strong>Real-Time Monitoring:</strong> Keep track of your health metrics as they happen.</li>
+                    <li>📈 <strong>Data-Driven Decisions:</strong> Use the data to make informed decisions about your lifestyle.</li>
+                    <li>🌍 <strong>Accessible Anywhere:</strong> Your health data is always available on any device.</li>
+                    <li>💪 <strong>Empower Yourself:</strong> Take control of your health.</li>
+                    <li>💡 <strong>Educational Insights:</strong> Learn more about your body.</li>
+                    <li>⏰ <strong>Save Time:</strong> All your data is available at your fingertips!</li>
+                </ul>
+            </section>
+
+            <!-- How It Works Section -->
+            <section class="how-it-works">
+                <h2>How It Works 🔧</h2>
+                <p>Getting started with the Health Monitoring System is quick and easy! Here's how:</p>
+                <ol>
+                    <li>🏃‍♀️ <strong>Sign up:</strong> Create your account and start monitoring your health.</li>
+                    <li>💻 <strong>Connect Your Devices:</strong> Sync your health devices with the platform.</li>
+                    <li>📊 <strong>Track Your Health:</strong> View your metrics on a user-friendly dashboard.</li>
+                    <li>📝 <strong>Make Informed Decisions:</strong> Use the insights to improve your lifestyle.</li>
+                    <li>🔄 <strong>Stay Consistent:</strong> Regularly monitor your metrics and adjust your habits.</li>
+                </ol>
+            </section>
+
+            <!-- Call to Action Section -->
+            <section class="call-to-action">
+                <h2>Ready to Take Control of Your Health? 🌟</h2>
+                <p>Join thousands of users who are actively improving their health with the Health Monitoring System. Sign up today and start tracking your health!</p>
+                <button id="goToRegisterBtn">Sign Up Now 🚀</button>
+            </section>
+        </div>
+
+        <div id="dashboard" class="page" style="display:none;">
+            <h2>Live ECG Data</h2>
+            <canvas id="ecgChart" width="400" height="200"></canvas>
+            <div id="latestECGValue">Latest ECG Value: 0</div>
+            <div id="heartRate">Heart Rate: 0 BPM</div>
+            <div id="ecgLog">Log data will be displayed here</div>
+        </div>
+
+        <div id="about" class="page" style="display:none;">
+            <h2>About This System</h2>
+            <p>The Health Monitoring System is designed to provide real-time monitoring of ECG data to help users keep track of their heart health.</p>
+            <p>ECG, or electrocardiogram, is a test that records the electrical activity of the heart over a period of time. It helps in diagnosing various heart conditions.</p>
+            <p>This system can be used by healthcare providers and patients alike to detect irregularities in heart rhythms, monitor heart health, and provide timely interventions when necessary.</p>
+        </div>
+
+        <div id="register" class="page" style="display:none;">
+            <h2>Register</h2>
+            <p>Registration form will go here.</p>
+        </div>
+
+        <div id="login" class="page" style="display:none;">
+            <h2>Login</h2>
+            <p>Login form will go here.</p>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2023 Health Monitoring System 🩺</p>
+    </footer>
+
+    <script>
+        document.getElementById('goToMetricsBtn').addEventListener('click', function() {
+            window.location.href = '#dashboard'; // Assume your metrics page is named metrics.html
+        });
+
+        document.getElementById('goToRegisterBtn').addEventListener('click', function() {
+            window.location.href = '#register'; // Link to the registration section
+        });
+
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+            document.getElementById(page).style.display = 'block';
+            if (page === 'dashboard') {
+                fetchECGData(); // Fetch ECG data when dashboard is shown
+            }
+        }
+
+        let ecgData = [];
+        let labels = [];
+        let chart;
+        let latestECGValue = 0;
+        let logData = [];
+        let peakTimes = []; // Array to store the indices of detected peaks
+        const maxDataPoints = 100; 
+        const sampleRate = 1000; // Sample rate in Hz (1 data point per ms)
+        const minPeakHeight = 400; // Minimum height of peak to consider it a valid R-peak
+        const minPeakDistance = 50; // Minimum distance between peaks in data points
+        const minIntervalBetweenPeaks = 300; // Minimum interval between peaks in ms
+
+        function fetchECGData() {
+            fetch('/api/ecg')
+                .then(response => response.json())
+                .then(data => {
+                    const newECGData = data.ecg_data;
+                    ecgData = newECGData.slice(-maxDataPoints);
+                    labels = newECGData.map((_, index) => index + 1).slice(-maxDataPoints);
+                    latestECGValue = newECGData[newECGData.length - 1];
+
+                    updateGraph();
+                    displayLatestECGValue();
+                    recordECGValue(latestECGValue);
+                    detectRPeaks(ecgData);  // Detect R-peaks
+                })
+                .catch(error => console.error('Error fetching ECG data:', error));
+        }
+
+        function updateGraph() {
+            if (chart) {
+                chart.data.labels.push(chart.data.labels.length + 1);
+                chart.data.datasets[0].data.push(latestECGValue);
+
+                if (chart.data.labels.length > maxDataPoints) {
+                    chart.data.labels.shift();
+                    chart.data.datasets[0].data.shift();
+                }
+
+                chart.update();
+            } else {
+                const ctx = document.getElementById('ecgChart').getContext('2d');
+                chart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'ECG Data',
+                            data: ecgData,
+                            borderColor: 'rgba(75, 192, 192, 1)',
+                            borderWidth: 1,
+                            fill: false
+                        }, {
+                            label: 'Detected Peaks',
+                            data: peakTimes.map(i => ecgData[i] || null),
+                            borderColor: 'rgba(255, 99, 132, 1)',
+                            borderWidth: 1,
+                            pointStyle: 'circle',
+                            pointRadius: 5,
+                            fill: false,
+                            showLine: false
+                        }]
+                    },
+                    options: {
+                        scales: {
+                            y: {
+                                beginAtZero: false
+                            },
+                            x: {
+                                display: false,
+                            }
+                        },
+                        animation: {
+                            duration: 0,
+                        }
+                    }
+                });
+            }
+        }
+
+        function displayLatestECGValue() {
+            const ecgValueElement = document.getElementById('latestECGValue');
+            ecgValueElement.textContent = "Latest ECG Value: " + latestECGValue;
+        }
+
+        function recordECGValue(value) {
+            logData.push(value);
+            const logBox = document.getElementById('ecgLog');
+            logBox.innerHTML = "";
+
+            logData.forEach((val, index) => {
+                const logItem = document.createElement('div');
+                logItem.textContent = `ECG Value ${index + 1}: ${val}`;
+                logBox.appendChild(logItem);
+            });
+
+            if (logData.length > 20) {
+                logData.shift();
+            }
+        }
+
+        // Detect R-peaks in ECG data
+        function detectRPeaks(ecgData) {
+            peakTimes = []; // Reset peak times array
+            for (let i = 1; i < ecgData.length - 1; i++) {
+                if (ecgData[i] > minPeakHeight && ecgData[i] > ecgData[i - 1] && ecgData[i] > ecgData[i + 1]) {
+                    if (peakTimes.length === 0 || (i - peakTimes[peakTimes.length - 1] > minPeakDistance)) {
+                        peakTimes.push(i);
+                        console.log(`Detected Peak at index ${i} with value ${ecgData[i]}`);
+                    }
+                }
+            }
+
+            if (peakTimes.length === 0) {
+                console.log("No peaks detected");
+            } else {
+                console.log("Detected Peaks at indices:", peakTimes);
+            }
+        }
+
+        // Calculate heart rate based on detected peaks
+        function calculateHeartRate() {
+            if (peakTimes.length < 2) {
+                console.log("Not enough peaks to calculate heart rate");
+                return;
+            }
+
+            const timeInterval = peakTimes[peakTimes.length - 1] - peakTimes[peakTimes.length - 2];
+            const timeIntervalInSeconds = timeInterval / sampleRate;
+
+            console.log(`Time interval between peaks: ${timeIntervalInSeconds} seconds`);
+
+            if (timeIntervalInSeconds < minIntervalBetweenPeaks / 1000) {
+                console.log(`Skipping heart rate calculation due to small time interval (${timeIntervalInSeconds} sec)`);
+                return;
+            }
+
+            const heartRate = (60 / timeIntervalInSeconds);
+            const heartRateElement = document.getElementById('heartRate');
+            heartRateElement.textContent = "Heart Rate: " + Math.round(heartRate) + " BPM";
+
+            console.log(`Calculated heart rate: ${Math.round(heartRate)} BPM`);
+        }
+
+        // Update heart rate every 10 seconds
+        setInterval(calculateHeartRate, 10000); // Update heart rate calculation every 10 seconds
+
+        setInterval(fetchECGData, 1000); // Fetch data every 1 second
+    </script>
+</body>
+
+</html>

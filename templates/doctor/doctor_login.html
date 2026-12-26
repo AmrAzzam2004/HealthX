@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Login | Health Monitoring System</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8fafc;
+        }
+        .login-container {
+            max-width: 28rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center p-4">
+    <div class="login-container bg-white p-8 rounded-xl shadow-lg w-full">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-indigo-600 mb-2">Doctor Portal</h1>
+            <p class="text-gray-600">Sign in to access patient health records</p>
+        </div>
+        
+        {% if error %}
+        <div class="mb-4 p-3 bg-red-100 border border-red-200 rounded-lg text-center text-red-700">{{ error }}</div>
+        {% endif %}
+        <form method="POST" action="{{ url_for('doctor_login') }}" class="space-y-4">
+            <div>
+                <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                <input type="email" id="email" name="email" required
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                       placeholder="Your registered email">
+            </div>
+            
+            <div>
+                <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                <input type="password" id="password" name="password" required
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                       placeholder="Your password">
+            </div>
+            
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <input id="remember" name="remember" type="checkbox" 
+                           class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                    <label for="remember" class="ml-2 block text-sm text-gray-700">Remember me</label>
+                </div>
+                
+                <div class="text-sm">
+                    <a href="#" class="font-medium text-indigo-600 hover:text-indigo-500">Forgot password?</a>
+                </div>
+            </div>
+            
+            <button type="submit" 
+                    class="w-full bg-indigo-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-indigo-700 transition-colors duration-200 shadow-md">
+                Sign In
+            </button>
+            
+            <p class="text-center text-gray-600 mt-4">
+                New doctor?
+                <a href="{{ url_for('doctor_register') }}" class="text-indigo-600 hover:underline">Create a doctor account</a>
+            </p>
+            <p class="text-center text-gray-500 text-sm">
+                Patient? <a href="{{ url_for('login') }}" class="text-indigo-600 hover:underline">Patient login</a>
+            </p>
+        </form>
+    </div>
+</body>
+</html>

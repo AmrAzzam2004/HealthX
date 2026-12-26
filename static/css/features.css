@@ -1,0 +1,46 @@
+.features {
+    padding: 4rem 2rem;
+    background: var(--surface);
+}
+
+.features h2 {
+    text-align: center;
+    color: var(--primary);
+    font-size: 2.25rem;
+    margin-bottom: 3rem;
+}
+
+.feature-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.feature {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 2rem;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    height: auto;
+}
+
+.feature:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+}
+
+.feature h3 {
+    color: var(--primary);
+    font-size: 1.9rem;
+    margin-bottom: 1rem;
+}
+
+.feature p {
+    color: var(--text-light);
+    margin-bottom: 1.4rem;
+    font-size: 1.19rem;
+}

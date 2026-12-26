@@ -1,0 +1,133 @@
+header {
+    background: rgb(74, 64, 218);
+    padding: 1rem 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 30px;
+    padding-bottom: 30px;
+}
+
+header h1 {
+    color: white;
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+nav ul {
+    list-style: none;
+    display: flex;
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius);
+    transition: all 0.3s ease;
+}
+
+nav a:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* User Profile Styles */
+.user-profile {
+    position: relative;
+}
+
+.profile-toggle {
+    color: white;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: var(--radius);
+    transition: all 0.3s ease;
+}
+
+.profile-toggle:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.avatar {
+    width: 2rem;
+    height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 500;
+}
+
+.profile-dropdown {
+    border: 1px solid var(--border);
+    right: 0;
+}
+
+.profile-dropdown a {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.profile-dropdown i {
+    width: 1.25rem;
+    text-align: center;
+}
+
+/* Phones and small tablets: compact header, links in one row that can be swiped sideways */
+@media (max-width: 768px) {
+    header {
+        padding: 0.75rem 1rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    header > div:first-child {
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    header h1 {
+        font-size: 1.25rem;
+    }
+
+    nav {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    header > div:first-child > nav {
+        margin-left: 0 !important;   /* undo Tailwind space-x margin once the row is full width */
+    }
+
+    nav ul {
+        gap: 0.25rem;
+        white-space: nowrap;
+    }
+
+    nav a {
+        display: inline-block;
+        padding: 0.4rem 0.75rem;
+    }
+
+    .user-profile {
+        position: absolute;
+        top: 0.6rem;
+        right: 1rem;
+    }
+
+    .username {
+        display: none;
+    }
+}

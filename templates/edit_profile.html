@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile | Health Monitoring System</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Core Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <!-- Header/Navigation -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/header.css') }}">
+    <!-- Profile Specific Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+    <!-- Footer -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/footer.css') }}">
+    <style>
+        .edit-profile-container {
+            max-width: 1000px;
+            margin: 2rem auto;
+        }
+        .form-header {
+            background: linear-gradient(to right, #4f46e5, #4338ca);
+        }
+        input:focus, textarea:focus, select:focus {
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+            border-color: #4f46e5;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Include navigation component -->
+    {% include 'navigation.html' %}
+
+    <div class="edit-profile-container bg-white rounded-xl shadow-md overflow-hidden mt-16">
+        <div class="form-header p-6 text-white">
+            <h2 class="text-2xl font-bold flex items-center">
+                <i class="fas fa-user-edit mr-3"></i>
+                Edit Profile
+            </h2>
+            <p class="text-indigo-100 mt-1">Update your personal and health information</p>
+        </div>
+        
+        <div class="p-6 md:p-8">
+            {% if user %}
+            <form method="POST" action="{{ url_for('edit_profile') }}" class="space-y-6">
+                {# Personal Information Section #}
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b border-gray-200">
+                    <i class="fas fa-info-circle mr-2 text-indigo-600"></i> Personal Information
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="first-name" class="block text-sm font-medium text-gray-700">First Name <span class="text-red-500">*</span></label>
+                        <input type="text" id="first-name" name="first_name" value="{{ user.first_name or '' }}" required
+                               class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                    </div>
+                    
+                    <div>
+                        <label for="last-name" class="block text-sm font-medium text-gray-700">Last Name <span class="text-red-500">*</span></label>
+                        <input type="text" id="last-name" name="last_name" value="{{ user.last_name or '' }}" required
+                               class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                    </div>
+                </div>
+                
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700">Email Address <span class="text-red-500">*</span></label>
+                    <input type="email" id="email" name="email" value="{{ user.email or '' }}" required
+                           class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="date_of_birth" class="block text-sm font-medium text-gray-700">Date of Birth <span class="text-red-500">*</span></label>
+                        <input type="date" id="date_of_birth" name="date_of_birth" value="{{ user.date_of_birth or '' }}" required
+                               class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                    </div>
+                    <div>
+                        <label for="gender" class="block text-sm font-medium text-gray-700">Gender <span class="text-red-500">*</span></label>
+                        <select id="gender" name="gender" required
+                                class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                            <option value="Male" {% if user.gender == 'Male' %}selected{% endif %}>Male</option>
+                            <option value="Female" {% if user.gender == 'Female' %}selected{% endif %}>Female</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div>
+                    <label for="phone" class="block text-sm font-medium text-gray-700">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" value="{{ user.phone or '' }}" 
+                           class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                </div>
+                
+                <div>
+                    <label for="address" class="block text-sm font-medium text-gray-700">Address</label>
+                    <textarea id="address" name="address" rows="3" 
+                              class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">{{ user.address or '' }}</textarea>
+                </div>
+
+                {# Health Metrics Section #}
+                 <h3 class="text-lg font-semibold text-gray-800 mb-4 pt-6 border-t border-gray-200">
+                    <i class="fas fa-heartbeat mr-2 text-indigo-600"></i> Health Metrics
+                </h3>
+                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="height_cm" class="block text-sm font-medium text-gray-700">Height (cm) <span class="text-red-500">*</span></label>
+                        <input type="number" step="0.1" id="height_cm" name="height_cm" value="{{ user.height_cm or '' }}" required
+                               class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                    </div>
+                    <div>
+                        <label for="weight_kg" class="block text-sm font-medium text-gray-700">Weight (kg) <span class="text-red-500">*</span></label>
+                        <input type="number" step="0.1" id="weight_kg" name="weight_kg" value="{{ user.weight_kg or '' }}" required
+                               class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                    </div>
+                </div>
+                
+                {# Password Change Section - Removed as per thought process, can be added later if needed #}
+                <!-- 
+                <div class="border-t border-gray-200 pt-6">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Change Password (Optional)</h3>
+                    <div class="space-y-6">
+                        <div>
+                            <label for="current-password" class="block text-sm font-medium text-gray-700">Current Password</label>
+                            <input type="password" id="current-password" name="current_password"
+                                   class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                        </div>
+                        <div>
+                            <label for="new-password" class="block text-sm font-medium text-gray-700">New Password (min 8 chars)</label>
+                            <input type="password" id="new-password" name="new_password"
+                                   class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                        </div>
+                        <div>
+                            <label for="confirm-password" class="block text-sm font-medium text-gray-700">Confirm New Password</label>
+                            <input type="password" id="confirm-password" name="confirm_password"
+                                   class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                        </div>
+                    </div>
+                </div>
+                -->
+                
+                <div class="flex justify-end space-x-3 pt-6 border-t border-gray-200">
+                    <a href="{{ url_for('profile_info') }}" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150">
+                        Cancel
+                    </a>
+                    <button type="submit" 
+                            class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150">
+                        <i class="fas fa-save mr-2"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+            {% else %}
+             <div class="text-center p-8">
+                <p class="text-red-600 font-semibold">Could not load user profile data for editing.</p>
+                <p class="text-gray-500 mt-2">Please ensure you are logged in and try again.</p>
+                <a href="{{ url_for('login') }}" class="mt-4 inline-block text-indigo-600 hover:underline">Go to Login</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // Add any specific JavaScript for this page here
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Edit profile page loaded');
+            
+            // Basic client-side validation example (can be enhanced)
+            const form = document.querySelector('form');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    // Example: Check if new passwords match if they are entered
+                    const newPassword = document.getElementById('new-password');
+                    const confirmPassword = document.getElementById('confirm-password');
+                    
+                    if (newPassword && confirmPassword && newPassword.value && newPassword.value !== confirmPassword.value) {
+                        e.preventDefault();
+                        alert('New passwords do not match!');
+                        confirmPassword.focus();
+                    }
+                    // Add more validation as needed
+                });
+            }
+        });
+    </script>
+</body>
+</html>

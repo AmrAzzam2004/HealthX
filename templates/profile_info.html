@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Information | Health Monitoring System</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Core Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <!-- Header/Navigation -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/header.css') }}">
+    <!-- Profile Specific Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+    <!-- Footer -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/footer.css') }}">
+    <style>
+        :root {
+            --indigo-50: #f0f5ff;
+            --indigo-100: #e0e7ff;
+            --indigo-200: #c7d2fe;
+            --indigo-300: #a5b4fc;
+            --indigo-400: #818cf8;
+            --indigo-500: #6366f1;
+            --indigo-600: #4f46e5;
+            --indigo-700: #4338ca;
+            --indigo-800: #3730a3;
+            --indigo-900: #312e81;
+        }
+
+        .profile-section {
+            max-width: 1200px;
+            margin: 2rem auto;
+        }
+
+        .profile-header {
+            background: linear-gradient(to right, var(--indigo-600), var(--indigo-700));
+        }
+
+        .doctor-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            color: #374151;
+            transition: background-color 0.15s ease;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 font-sans">
+    <!-- Include navigation component -->
+    {% include 'navigation.html' %}
+
+    <div class="profile-section bg-white rounded-xl shadow-md overflow-hidden mt-16">
+        <!-- Added mt-16 for sticky nav -->
+        <div class="profile-header p-6 text-white">
+            <div class="flex flex-col md:flex-row items-center">
+                <div class="relative mb-4 md:mb-0 md:mr-6">
+                    {# Placeholder for profile picture - can be enhanced later #}
+                    <div class="w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-white bg-indigo-800 flex items-center justify-center text-white text-4xl font-bold shadow-lg">
+                        {% if user and user.first_name %}{{ user.first_name[0]|upper }}{% else %}U{% endif %}
+                    </div>
+                    <span
+                        class="absolute bottom-2 right-2 w-5 h-5 bg-green-500 rounded-full border-2 border-white"></span>
+                </div>
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-bold">{% if user %}{{ user.first_name }} {{ user.last_name }}{% else %}User Profile{% endif %}</h2>
+                    {# <p class="text-indigo-100">Membership Status</p> #}
+                    <p class="text-indigo-200 text-sm mt-2">
+                        <i class="fas fa-envelope mr-1"></i>
+                        {% if user %}{{ user.email }}{% else %}No email available{% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-6 md:p-8">
+            {% if user %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b border-gray-200">
+                        <i class="fas fa-info-circle mr-2 text-indigo-600"></i>
+                        Personal Information
+                    </h3>
+                    <div class="space-y-4">
+                        <div>
+                            <p class="text-sm text-gray-500">Full Name</p>
+                            <p class="font-medium">{{ user.first_name }} {{ user.last_name }}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Email</p>
+                            <p class="font-medium">{{ user.email }}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Date of Birth</p>
+                            <p class="font-medium">{{ user.date_of_birth if user.date_of_birth else 'Not provided' }}</p>
+                        </div>
+                         <div>
+                            <p class="text-sm text-gray-500">Gender</p>
+                            <p class="font-medium">{{ user.gender if user.gender else 'Not provided' }}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Phone Number</p>
+                            <p class="font-medium">{{ user.phone if user.phone else 'Not provided' }}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Address</p>
+                            <p class="font-medium">{{ user.address if user.address else 'Not provided' }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b border-gray-200">
+                        <i class="fas fa-heartbeat mr-2 text-indigo-600"></i>
+                        Health Metrics
+                    </h3>
+                     <div class="space-y-4">
+                        <div>
+                            <p class="text-sm text-gray-500">Height</p>
+                            <p class="font-medium">{{ user.height_cm if user.height_cm else 'N/A' }} cm</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Weight</p>
+                            <p class="font-medium">{{ user.weight_kg if user.weight_kg else 'N/A' }} kg</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">BMI</p>
+                            <p class="font-medium">{{ user.bmi if user.bmi else 'N/A' }}</p>
+                        </div>
+                    </div>
+                    
+                    {# Placeholder for Connected Healthcare Providers - requires more data fetching logic #}
+                    <h3 class="text-lg font-semibold text-gray-800 mt-8 mb-4 pb-2 border-b border-gray-200">
+                        <i class="fas fa-user-md mr-2 text-indigo-600"></i>
+                        Connected Healthcare Providers (Placeholder)
+                    </h3>
+                    <p class="text-gray-500 text-sm">Feature coming soon.</p>
+                    
+                </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-gray-200 flex justify-end">
+                <a href="{{ url_for('edit_profile') }}"
+                    class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200">
+                    <i class="fas fa-edit mr-2"></i>
+                    Edit Profile
+                </a>
+            </div>
+            {% else %}
+            <div class="text-center p-8">
+                <p class="text-red-600 font-semibold">Could not load user profile information.</p>
+                <p class="text-gray-500 mt-2">Please try again later or contact support.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // Add any specific JavaScript for this page here
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('Profile info page loaded');
+        });
+    </script>
+</body>
+
+</html>

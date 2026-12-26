@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | Health Monitoring System</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .register-container {
+            max-width: 32rem;
+            margin: 2rem auto;
+        }
+
+        .required-field::after {
+            content: " *";
+            color: #ef4444;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+            border-color: #6366f1;
+        }
+
+        .success-message {
+            display: none;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50">
+    <div class="register-container bg-white p-8 rounded-xl shadow-lg">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-indigo-600 mb-2">Create Your Account</h1>
+            <p class="text-gray-600">Join our health monitoring community</p>
+        </div>
+
+        <form method="POST" action="/register" class="space-y-4" id="registerForm">
+            <!-- Name Fields -->
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label for="first_name" class="block text-sm font-medium text-gray-700 mb-1 required-field">First Name</label>
+                    <input type="text" id="first_name" name="first_name" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="last_name" class="block text-sm font-medium text-gray-700 mb-1 required-field">Last Name</label>
+                    <input type="text" id="last_name" name="last_name" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                </div>
+            </div>
+
+            <!-- Date of Birth -->
+            <div>
+                <label for="date_of_birth" class="block text-sm font-medium text-gray-700 mb-1 required-field">Date of Birth</label>
+                <input type="date" id="date_of_birth" name="date_of_birth" required
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+            </div>
+
+            <!-- Gender -->
+            <div>
+                <label for="gender" class="block text-sm font-medium text-gray-700 mb-1 required-field">Gender</label>
+                <select id="gender" name="gender" required
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                    <option value="">Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                </select>
+            </div>
+
+            <!-- Height and Weight -->
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label for="height_cm" class="block text-sm font-medium text-gray-700 mb-1 required-field">Height (cm)</label>
+                    <input type="number" step="0.01" id="height_cm" name="height_cm" required min="100" max="250"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                        placeholder="170.5">
+                </div>
+                <div>
+                    <label for="weight_kg" class="block text-sm font-medium text-gray-700 mb-1 required-field">Weight (kg)</label>
+                    <input type="number" step="0.01" id="weight_kg" name="weight_kg" required min="30" max="300"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                        placeholder="68.2">
+                </div>
+            </div>
+
+            <!-- BMI Display -->
+            <input type="hidden" id="bmi" name="bmi">
+            <div class="bg-gray-50 p-3 rounded-lg">
+                <p class="text-sm text-gray-600">Your BMI: <span id="bmi_display" class="font-medium">-</span> 
+                <span id="bmi_category" class="text-sm"></span></p>
+            </div>
+
+            <!-- Email -->
+            <div>
+                <label for="email" class="block text-sm font-medium text-gray-700 mb-1 required-field">Email Address</label>
+                <input type="email" id="email" name="email" required
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                    placeholder="your@email.com">
+            </div>
+
+            <!-- Password -->
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-1 required-field">Password</label>
+                    <input type="password" id="password" name="password" required minlength="8"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="confirm_password" class="block text-sm font-medium text-gray-700 mb-1 required-field">Confirm Password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" required minlength="8"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                </div>
+            </div>
+
+            <!-- Phone -->
+            <div>
+                <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                <input type="tel" id="phone" name="phone"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                    placeholder="+1234567890">
+            </div>
+
+            <!-- Address -->
+            <div>
+                <label for="address" class="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                <textarea id="address" name="address" rows="3"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                    placeholder="123 Main St, City, Country"></textarea>
+            </div>
+
+            <!-- Terms and Conditions -->
+            <div class="flex items-center">
+                <input type="checkbox" id="terms" name="terms" required
+                    class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                <label for="terms" class="ml-2 block text-sm text-gray-700 required-field">
+                    I agree to the <a href="#" class="text-indigo-600 hover:underline">Terms and Conditions</a>
+                </label>
+            </div>
+
+            <button type="submit"
+                class="w-full bg-indigo-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-indigo-700 transition-colors duration-200 shadow-md">
+                Register
+            </button>
+
+            <!-- Flash messages -->
+            {% if error %}
+            <div class="mt-4 p-4 bg-red-100 border border-red-200 rounded-lg text-center text-red-700 font-medium">
+                {{ error }}
+            </div>
+            {% elif success %}
+            <div class="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg text-center text-green-700 font-medium">
+                Registration successful!<br>
+                <span class="text-green-600">You can now <a href="{{ url_for('login') }}"
+                        class="text-indigo-600 hover:underline">login to your account</a>.</span>
+            </div>
+            {% endif %}
+
+            <p class="text-center text-gray-600 mt-4">
+                Already have an account?
+                <a href="{{ url_for('login') }}" class="text-indigo-600 hover:underline">Login here</a>
+            </p>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('registerForm');
+            const successMessage = document.getElementById('successMessage');
+
+            // Calculate BMI when height or weight changes
+            const heightInput = document.getElementById('height_cm');
+            const weightInput = document.getElementById('weight_kg');
+            const bmiInput = document.getElementById('bmi');
+            const bmiDisplay = document.getElementById('bmi_display');
+            const bmiCategory = document.getElementById('bmi_category');
+
+            function calculateBMI() {
+                const height = parseFloat(heightInput.value);
+                const weight = parseFloat(weightInput.value);
+                
+                if (height && weight && height > 0 && weight > 0) {
+                    const heightMeters = height / 100;
+                    const bmi = (weight / (heightMeters * heightMeters)).toFixed(1);
+                    bmiInput.value = bmi;
+                    bmiDisplay.textContent = bmi;
+                    
+                    // Add BMI category
+                    if (bmi < 18.5) {
+                        bmiCategory.textContent = "(Underweight)";
+                        bmiCategory.className = "text-sm text-blue-600";
+                    } else if (bmi < 25) {
+                        bmiCategory.textContent = "(Normal)";
+                        bmiCategory.className = "text-sm text-green-600";
+                    } else if (bmi < 30) {
+                        bmiCategory.textContent = "(Overweight)";
+                        bmiCategory.className = "text-sm text-yellow-600";
+                    } else {
+                        bmiCategory.textContent = "(Obese)";
+                        bmiCategory.className = "text-sm text-red-600";
+                    }
+                } else {
+                    bmiInput.value = '';
+                    bmiDisplay.textContent = '-';
+                    bmiCategory.textContent = '';
+                }
+            }
+
+            heightInput.addEventListener('input', calculateBMI);
+            weightInput.addEventListener('input', calculateBMI);
+
+            // Form validation
+            form.addEventListener('submit', function (e) {
+                // Password confirmation check
+                const password = document.getElementById('password').value;
+                const confirmPassword = document.getElementById('confirm_password').value;
+
+                if (password !== confirmPassword) {
+                    e.preventDefault();
+                    alert('Passwords do not match!');
+                    return;
+                }
+
+                // Age verification (at least 13 years old)
+                const dob = new Date(document.getElementById('date_of_birth').value);
+                const today = new Date();
+                const minAgeDate = new Date(
+                    today.getFullYear() - 13,
+                    today.getMonth(),
+                    today.getDate()
+                );
+
+                if (dob > minAgeDate) {
+                    e.preventDefault();
+                    alert('You must be at least 13 years old to register.');
+                    return;
+                }
+            });
+
+            // Set max date for date of birth (today)
+            document.getElementById('date_of_birth').max = new Date().toISOString().split('T')[0];
+        });
+    </script>
+</body>
+</html>

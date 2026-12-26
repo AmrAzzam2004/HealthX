@@ -1,0 +1,40 @@
+.profile-section {
+    max-width: 1200px;
+    margin: 2rem auto;
+}
+
+.profile-header {
+    background: linear-gradient(to right, var(--indigo-600), var(--indigo-700));
+}
+
+.doctor-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s ease;
+}
+
+.dropdown-item {
+    display: block;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    color: #374151;
+    transition: background-color 0.15s ease;
+}
+
+.dropdown-item:hover {
+    background-color: #f3f4f6;
+}
+
+.edit-profile-container {
+    max-width: 1000px;
+    margin: 2rem auto;
+}
+
+.form-header {
+    background: linear-gradient(to right, #4f46e5, #4338ca);
+}
+
+input:focus, textarea:focus, select:focus {
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+    border-color: #4f46e5;
+}
