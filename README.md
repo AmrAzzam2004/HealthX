@@ -1,4 +1,4 @@
-# HealthX: Real-Time ECG Monitoring
+# HealthX: Real-Time ECG Monitoring System
 
 *Precision in every beat.*
 
